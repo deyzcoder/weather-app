@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вайб Погода 🌍</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e1b4b, #111827);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            width: 90%;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 2.2rem;
+            background: linear-gradient(to right, #38bdf8, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .city-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .city-btn:hover {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .divider {
+            margin: 20px 0;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .divider::before, .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0 10px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 16px 22px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            outline: none;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            border-color: #a855f7;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+        }
+
+        .suggestions-list {
+            margin-top: 8px;
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 14px;
+            max-height: 220px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+            padding: 0;
+            list-style: none;
+            text-align: left;
+        }
+
+        .suggestions-list li {
+            padding: 14px 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.2s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+        }
+
+        .suggestions-list li:hover {
+            background: rgba(168, 85, 247, 0.2);
+            color: #c084fc;
+        }
+
+        #weather-box {
+            margin-top: 25px;
+            padding: 22px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 18px;
+            display: none;
+            text-align: left;
+            font-size: 1.1rem;
+            border-left: 5px solid #38bdf8;
+            border-right: 5px solid #a855f7;
+            animation: slideUp 0.4s ease-out;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        #weather-box h2 {
+            margin-top: 0;
+            color: #38bdf8;
+            font-size: 1.4rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Живая Погода 🌍</h1>
+        
+        <!-- КНОПКИ СТРОГО СОВПАДАЮТ С ИНДЕКСАМИ В ОТФИЛЬТРОВАННОЙ БАЗЕ -->
+        <div class="buttons-grid">
+            <button class="city-btn" onclick="selectCityByIndex(0)">🇷🇺 Махачкала</button>
+            <button class="city-btn" onclick="selectCityByIndex(1)">🇷🇺 Каспийск</button>
+            <button class="city-btn" onclick="selectCityByIndex(2)">🇷🇺 Москва</button>
+            <button class="city-btn" onclick="selectCityByIndex(3)">🇷🇺 С-Петербург</button>
+        </div>
+
+        <div class="divider">или найди другой город России</div>
+        
+        <input type="text" id="search-input" class="search-box" placeholder="Начни вводить: Сочи, Новосибирск..." oninput="searchCityOffline()">
+        
+        <ul id="suggestions" class="suggestions-list"></ul>
+
+        <!-- Сюда выводится результат -->
+        <div id="weather-box">
+            <h2 id="city-title">Город</h2>
+            <div id="weather-info">Ожидание...</div>
+        </div>
+    </div>
+
+    <script>
+        // Обновленная база данных: только Россия и Дагестан!
+        const globalCitiesDatabase = [
+            { text: "махачкала россия дагестан makhachkala", display: "📍 Махачкала, Россия", tempDay: "+28", tempNight: "+21", rain: "Нет, осадков не ожидается ☀️", desc: "Облачно с прояснениями, тепло ⛅", humidity: "76%", wind: "11 км/ч" },
+            { text: "каспийск россия дагестан kaspiysk", display: "📍 Каспийск, Россия", tempDay: "+27", tempNight: "+21", rain: "Идеально для пляжа 🌊", desc: "Приятный морской воздух", humidity: "65%", wind: "12 км/ч" },
+            { text: "москва россия moscow сторица", display: "📍 Москва, Россия", tempDay: "+21", tempNight: "+14", rain: "Без осадков ⛅", desc: "Облачно с прояснениями", humidity: "50%", wind: "10 км/ч" },
+            { text: "санкт-петербург питер россия spb спб", display: "📍 Санкт-Петербург, Россия", tempDay: "+17", tempNight: "+11", rain: "Небольшой дождь 🌧️", desc: "Свежо, пасмурное небо", humidity: "80%", wind: "15 км/ч" },
+            { text: "дербент россия дагестан derbent", display: "📍 Дербент, Россия", tempDay: "+29", tempNight: "+22", rain: "Сухо и солнечно ☀️", desc: "Прекрасный штиль на Каспии", humidity: "59%", wind: "9 км/ч" },
+            { text: "сочи россия сочи соси", display: "📍 Сочи, Россия", tempDay: "+26", tempNight: "+19", rain: "Жарко, без осадков ☀️", desc: "Морской курортный вайб 🌴", humidity: "70%", wind: "6 км/ч" },
+            { text: "новосибирск сибирь nsk", display: "📍 Новосибирск, Россия", tempDay: "+18", tempNight: "+10", rain: "Переменная облачность ☁️", desc: "Прохладный сибирский ветер", humidity: "55%", wind: "14 км/ч" }
+        ];
+
+        function searchCityOffline() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const suggestionsList = document.getElementById('suggestions');
+            
+            suggestionsList.innerHTML = "";
+
+            if (query.length === 0) {
+                suggestionsList.style.display = "none";
+                return;
+            }
+
+            const matches = globalCitiesDatabase.filter(item => item.text.includes(query));
+
+            if (matches.length > 0) {
+                suggestionsList.style.display = "block";
+                matches.forEach(city => {
+                    const li = document.createElement('li');
+                    li.innerText = city.display;
+                    li.onclick = () => showWeatherCard(city);
+                    suggestionsList.appendChild(li);
+                });
+            } else {
+                suggestionsList.style.display = "block";
+                suggestionsList.innerHTML = "<li style='color:#ef4444; cursor:default;'>❌ Город не найден</li>";
+            }
+        }
+
+        // Исправленная функция: теперь берет правильный город из массива!
+        function selectCityByIndex(index) {
+            showWeatherCard(globalCitiesDatabase[index]);
+        }
+
+        function showWeatherCard(city) {
+            const weatherBox = document.getElementById('weather-box');
+            const cityTitle = document.getElementById('city-title');
+            const weatherInfo = document.getElementById('weather-info');
+            const suggestionsList = document.getElementById('suggestions');
+            const searchInput = document.getElementById('search-input');
+
+            suggestionsList.style.display = "none";
+            searchInput.value = ""; 
+            weatherBox.style.display = 'block';
+            
+            cityTitle.innerText = city.display;
+            weatherInfo.innerHTML = `
+                ☀️ <b>Днём:</b> <span style="color:#ffb703">${city.tempDay}°C</span> <br>
+                🌙 <b>Ночью:</b> <span style="color:#8ab2ff">${city.tempNight}°C</span> <br>
+                ☔ <b>Осадки:</b> ${city.rain} <br>
+                ✨ <b>На улице:</b> ${city.desc} <br>
+                💧 <b>Влажность:</b> ${city.humidity} <br>
+                💨 <b>Ветер:</b> ${city.wind}
+            `;
+
+            // Умный скролл: автоматически прокручивает страницу вниз к погоде
+            setTimeout(() => {
+                weatherBox.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+    </script>
+
+</body>
+</html>
+
